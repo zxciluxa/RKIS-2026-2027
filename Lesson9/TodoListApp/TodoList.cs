@@ -1,40 +1,51 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 
 namespace TodoListApp
 {
-    public class TodoList
+    public class TodoList : IEnumerable<TodoItem>
     {
-        private const int InitialCapacity = 2;
-        private const int ResizeMultiplier = 2;
         private const int MaxPreviewLength = 30;
-
-        private TodoItem[] _items;
-        private int _count;
+        private List<TodoItem> _items;
         public string FilePath { get; set; }
 
         public int Count
         {
-            get { return _count; }
+            get { return _items.Count; }
+        }
+
+        public TodoItem this[int index]
+        {
+            get
+            {
+                if (index < 0 || index >= _items.Count) return null;
+                return _items[index];
+            }
         }
 
         public TodoList()
         {
-            _items = new TodoItem[InitialCapacity];
-            _count = 0;
+            _items = new List<TodoItem>();
+        }
+
+        public IEnumerator<TodoItem> GetEnumerator()
+        {
+            foreach (TodoItem item in _items)
+            {
+                yield return item;
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
 
         public void Add(TodoItem item)
         {
-            if (_count >= _items.Length)
-            {
-                _items = IncreaseArray(_items, item);
-            }
-            else
-            {
-                _items[_count] = item;
-            }
-            _count++;
+            _items.Add(item);
             if (!string.IsNullOrEmpty(FilePath))
             {
                 FileManager.SaveTodos(this, FilePath);
@@ -43,18 +54,12 @@ namespace TodoListApp
 
         public void Delete(int index)
         {
-            if (index < 0 || index >= _count)
+            if (index < 0 || index >= _items.Count)
             {
                 Console.WriteLine("Неверный индекс");
                 return;
             }
-
-            for (int i = index; i < _count - 1; i++)
-            {
-                _items[i] = _items[i + 1];
-            }
-            _count--;
-            _items[_count] = null;
+            _items.RemoveAt(index);
             if (!string.IsNullOrEmpty(FilePath))
             {
                 FileManager.SaveTodos(this, FilePath);
@@ -63,22 +68,18 @@ namespace TodoListApp
 
         public TodoItem GetItem(int index)
         {
-            if (index < 0 || index >= _count)
-            {
-                return null;
-            }
-            return _items[index];
+            return this[index];
         }
 
-        public void Done(int index)
+        public void SetStatus(int index, TodoStatus status)
         {
-            TodoItem item = GetItem(index);
+            TodoItem item = this[index];
             if (item == null)
             {
                 Console.WriteLine("Неверный индекс");
                 return;
             }
-            item.MarkDone();
+            item.SetStatus(status);
             if (!string.IsNullOrEmpty(FilePath))
             {
                 FileManager.SaveTodos(this, FilePath);
@@ -87,7 +88,7 @@ namespace TodoListApp
 
         public void Update(int index, string newText)
         {
-            TodoItem item = GetItem(index);
+            TodoItem item = this[index];
             if (item == null)
             {
                 Console.WriteLine("Неверный индекс");
@@ -100,7 +101,7 @@ namespace TodoListApp
             }
         }
 
-        public void View(bool showIndex, bool showDone, bool showDate)
+        public void View(bool showIndex, bool showStatus, bool showDate)
         {
             StringBuilder header = new StringBuilder("|");
             StringBuilder line = new StringBuilder("+");
@@ -111,7 +112,7 @@ namespace TodoListApp
             }
             header.Append($" {"Задача",-33} |");
             line.Append("-----------------------------------+");
-            if (showDone)
+            if (showStatus)
             {
                 header.Append($" {"Статус",-13} |");
                 line.Append("---------------+");
@@ -126,9 +127,9 @@ namespace TodoListApp
             Console.WriteLine(header.ToString());
             Console.WriteLine(line.ToString());
 
-            for (int i = 0; i < _count; i++)
+            int i = 0;
+            foreach (TodoItem item in this)
             {
-                TodoItem item = _items[i];
                 string clean = (item.Text ?? "").Replace("\r", "").Replace("\n", " ");
                 string preview = clean.Length > MaxPreviewLength ? clean.Substring(0, MaxPreviewLength) + "..." : clean;
 
@@ -138,30 +139,19 @@ namespace TodoListApp
                     row.Append($" {i,-6} |");
                 }
                 row.Append($" {preview,-33} |");
-                if (showDone)
+                if (showStatus)
                 {
-                    string st = item.IsDone ? "выполнена" : "не выполнена";
-                    row.Append($" {st,-13} |");
+                    row.Append($" {item.Status,-13} |");
                 }
                 if (showDate)
                 {
                     row.Append($" {item.LastUpdate.ToString("yyyy-MM-dd HH:mm:ss"),-19} |");
                 }
                 Console.WriteLine(row.ToString());
+                i++;
             }
 
             Console.WriteLine(line.ToString());
-        }
-
-        private TodoItem[] IncreaseArray(TodoItem[] items, TodoItem item)
-        {
-            TodoItem[] newItems = new TodoItem[items.Length * ResizeMultiplier];
-            for (int i = 0; i < items.Length; i++)
-            {
-                newItems[i] = items[i];
-            }
-            newItems[_count] = item;
-            return newItems;
         }
     }
 }
