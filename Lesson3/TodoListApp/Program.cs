@@ -28,6 +28,7 @@ namespace TodoListApp
             {
                 Console.Write("\nВведите команду: ");
                 string input = Console.ReadLine();
+                if (input == null) break;
 
                 if (input == "help")
                 {
@@ -40,6 +41,44 @@ namespace TodoListApp
                 else if (input == "profile")
                 {
                     Console.WriteLine($"{name} {surname}, {birthYear}");
+                }
+                else if (input.StartsWith("add "))
+                {
+                    string[] parts = input.Split('"');
+                    string task = "";
+                    if (parts.Length >= 2)
+                    {
+                        task = parts[1];
+                    }
+                    else
+                    {
+                        string[] sp = input.Split(' ', 2);
+                        if (sp.Length > 1) task = sp[1];
+                    }
+
+                    if (count >= todos.Length)
+                    {
+                        string[] newTodos = new string[todos.Length * 2];
+                        for (int i = 0; i < todos.Length; i++)
+                        {
+                            newTodos[i] = todos[i];
+                        }
+                        todos = newTodos;
+                    }
+
+                    todos[count] = task;
+                    count++;
+                    Console.WriteLine("Задача добавлена");
+                }
+                else if (input == "view")
+                {
+                    for (int i = 0; i < todos.Length; i++)
+                    {
+                        if (!string.IsNullOrEmpty(todos[i]))
+                        {
+                            Console.WriteLine(todos[i]);
+                        }
+                    }
                 }
                 else if (input == "exit")
                 {
