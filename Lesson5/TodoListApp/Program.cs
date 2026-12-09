@@ -59,6 +59,10 @@ namespace TodoListApp
                 {
                     UpdateTask(input);
                 }
+                else if (input.StartsWith("read"))
+                {
+                    ReadTask(input);
+                }
                 else if (input == "exit")
                 {
                     break;
@@ -98,7 +102,8 @@ namespace TodoListApp
             Console.WriteLine("help - список команд");
             Console.WriteLine("profile - данные пользователя");
             Console.WriteLine("add \"текст\" / add -m (--multiline) - добавить задачу");
-            Console.WriteLine("view - показать все задачи");
+            Console.WriteLine("view [-i|--index] [-s|--status] [-d|--update-date] [-a|--all] - показать задачи");
+            Console.WriteLine("read <idx> - полный текст задачи");
             Console.WriteLine("done <idx> - отметить задачу выполненной");
             Console.WriteLine("delete <idx> - удалить задачу");
             Console.WriteLine("update <idx> \"новый текст\" - обновить задачу");
@@ -341,6 +346,25 @@ namespace TodoListApp
             todos[idx] = newText;
             dates[idx] = DateTime.Now;
             Console.WriteLine("Задача обновлена");
+        }
+
+        static void ReadTask(string input)
+        {
+            string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2 || !int.TryParse(parts[1], out int idx))
+            {
+                Console.WriteLine("Неверный формат команды");
+                return;
+            }
+            if (idx < 0 || idx >= taskCount)
+            {
+                Console.WriteLine("Неверный индекс");
+                return;
+            }
+            string st = statuses[idx] ? "выполнена" : "не выполнена";
+            Console.WriteLine($"Текст:\n{todos[idx]}");
+            Console.WriteLine($"Статус: {st}");
+            Console.WriteLine($"Дата изменения: {dates[idx]}");
         }
     }
 }
