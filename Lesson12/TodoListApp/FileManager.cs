@@ -63,6 +63,16 @@ namespace TodoListApp
             return Path.Combine(dataDir, $"todos_{userId}.csv");
         }
 
+        public static void SaveTodoList(TodoItem item)
+        {
+            if (!AppInfo.CurrentProfileId.HasValue || AppInfo.Todos == null)
+            {
+                return;
+            }
+            string path = GetTodosFilePath(AppInfo.DataDir, AppInfo.CurrentProfileId.Value);
+            SaveTodos(AppInfo.Todos, path);
+        }
+
         public static void SaveTodos(TodoList todos, string filePath)
         {
             string dir = Path.GetDirectoryName(filePath);

@@ -143,7 +143,11 @@ namespace TodoListApp
                 todoList = new TodoList();
                 File.WriteAllText(userTodoPath, "");
             }
-            todoList.FilePath = userTodoPath;
+            todoList.OnTodoAdded += FileManager.SaveTodoList;
+            todoList.OnTodoDeleted += FileManager.SaveTodoList;
+            todoList.OnTodoUpdated += FileManager.SaveTodoList;
+            todoList.OnStatusChanged += FileManager.SaveTodoList;
+
             AppInfo.TodosByUser[profile.Id] = todoList;
         }
     }
