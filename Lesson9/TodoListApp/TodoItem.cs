@@ -6,7 +6,7 @@ namespace TodoListApp
     {
         private const int MaxPreviewLength = 30;
         private string _text;
-        private bool _isDone;
+        private TodoStatus _status;
         private DateTime _lastUpdate;
 
         public string Text
@@ -15,10 +15,10 @@ namespace TodoListApp
             private set { _text = value; }
         }
 
-        public bool IsDone
+        public TodoStatus Status
         {
-            get { return _isDone; }
-            private set { _isDone = value; }
+            get { return _status; }
+            private set { _status = value; }
         }
 
         public DateTime LastUpdate
@@ -30,20 +30,20 @@ namespace TodoListApp
         public TodoItem(string text)
         {
             _text = text;
-            _isDone = false;
+            _status = TodoStatus.NotStarted;
             _lastUpdate = DateTime.Now;
         }
 
-        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
         {
             _text = text;
-            _isDone = isDone;
+            _status = status;
             _lastUpdate = lastUpdate;
         }
 
-        public void MarkDone()
+        public void SetStatus(TodoStatus status)
         {
-            _isDone = true;
+            _status = status;
             _lastUpdate = DateTime.Now;
         }
 
@@ -57,14 +57,12 @@ namespace TodoListApp
         {
             string clean = (_text ?? "").Replace("\r", "").Replace("\n", " ");
             string preview = clean.Length > MaxPreviewLength ? clean.Substring(0, MaxPreviewLength) + "..." : clean;
-            string status = _isDone ? "выполнена" : "не выполнена";
-            return $"{preview} | {status} | {_lastUpdate:yyyy-MM-dd HH:mm:ss}";
+            return $"{preview} | {_status} | {_lastUpdate:yyyy-MM-dd HH:mm:ss}";
         }
 
         public string GetFullInfo()
         {
-            string status = _isDone ? "выполнена" : "не выполнена";
-            return $"Текст:\n{_text}\nСтатус: {status}\nДата изменения: {_lastUpdate}";
+            return $"Текст:\n{_text}\nСтатус: {_status}\nДата изменения: {_lastUpdate}";
         }
     }
 }
