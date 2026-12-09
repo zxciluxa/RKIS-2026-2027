@@ -52,6 +52,17 @@ namespace TodoListApp
             }
         }
 
+        public void Insert(int index, TodoItem item)
+        {
+            if (index < 0) index = 0;
+            if (index > _items.Count) index = _items.Count;
+            _items.Insert(index, item);
+            if (!string.IsNullOrEmpty(FilePath))
+            {
+                FileManager.SaveTodos(this, FilePath);
+            }
+        }
+
         public void Delete(int index)
         {
             if (index < 0 || index >= _items.Count)
