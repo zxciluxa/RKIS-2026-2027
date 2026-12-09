@@ -15,38 +15,52 @@ namespace TodoListApp
             }
         }
 
-        public static void SaveProfile(Profile profile, string filePath)
+        public static void SaveProfiles(List<Profile> profiles, string filePath)
         {
             string dir = Path.GetDirectoryName(filePath);
             if (!string.IsNullOrEmpty(dir))
             {
                 EnsureDataDirectory(dir);
             }
-            string[] lines = new string[]
+
+            List<string> lines = new List<string>();
+            foreach (Profile p in profiles)
             {
-                profile.FirstName ?? "",
-                profile.LastName ?? "",
-                profile.BirthYear.ToString()
-            };
+                lines.Add($"{p.Id};{EscapeCsv(p.Login ?? "")};{EscapeCsv(p.Password ?? "")};{EscapeCsv(p.FirstName ?? "")};{EscapeCsv(p.LastName ?? "")};{p.BirthYear}");
+            }
             File.WriteAllLines(filePath, lines, Encoding.UTF8);
         }
 
-        public static Profile LoadProfile(string filePath)
+        public static List<Profile> LoadProfiles(string filePath)
         {
+            List<Profile> profiles = new List<Profile>();
             if (!File.Exists(filePath))
             {
-                return null;
+                return profiles;
             }
+
             string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
-            if (lines.Length < 3)
+            foreach (string line in lines)
             {
-                return null;
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                string[] cols = SplitCsvLine(line);
+                if (cols.Length < 6) continue;
+
+                if (!Guid.TryParse(cols[0], out Guid id)) continue;
+                string login = UnescapeCsv(cols[1]);
+                string password = UnescapeCsv(cols[2]);
+                string firstName = UnescapeCsv(cols[3]);
+                string lastName = UnescapeCsv(cols[4]);
+                int.TryParse(cols[5], out int birthYear);
+
+                profiles.Add(new Profile(id, login, password, firstName, lastName, birthYear));
             }
-            if (!int.TryParse(lines[2], out int year))
-            {
-                return null;
-            }
-            return new Profile(lines[0], lines[1], year);
+            return profiles;
+        }
+
+        public static string GetTodosFilePath(string dataDir, Guid userId)
+        {
+            return Path.Combine(dataDir, $"todos_{userId}.csv");
         }
 
         public static void SaveTodos(TodoList todos, string filePath)
