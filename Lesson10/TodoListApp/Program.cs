@@ -44,14 +44,26 @@ namespace TodoListApp
             }
             todoList.FilePath = todoPath;
 
+            AppInfo.CurrentProfile = profile;
+            AppInfo.Todos = todoList;
+
             while (true)
             {
                 Console.Write("\nВведите команду: ");
                 string input = Console.ReadLine();
                 if (input == null) break;
 
-                ICommand command = CommandParser.Parse(input, todoList, profile);
+                ICommand command = CommandParser.Parse(input);
                 command.Execute();
+
+                if ((command is AddCommand a && a.WasExecuted) ||
+                    (command is DeleteCommand d && d.WasExecuted) ||
+                    (command is UpdateCommand u && u.WasExecuted) ||
+                    (command is StatusCommand s && s.WasExecuted))
+                {
+                    AppInfo.UndoStack.Push(command);
+                    AppInfo.RedoStack.Clear();
+                }
             }
         }
 

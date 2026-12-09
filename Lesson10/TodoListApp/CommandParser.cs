@@ -5,7 +5,7 @@ namespace TodoListApp
 {
     public static class CommandParser
     {
-        public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+        public static ICommand Parse(string inputString)
         {
             if (string.IsNullOrWhiteSpace(inputString))
             {
@@ -26,7 +26,15 @@ namespace TodoListApp
             }
             else if (cmd == "profile")
             {
-                return new ProfileCommand { Profile = profile };
+                return new ProfileCommand();
+            }
+            else if (cmd == "undo")
+            {
+                return new UndoCommand();
+            }
+            else if (cmd == "redo")
+            {
+                return new RedoCommand();
             }
             else if (cmd == "add")
             {
@@ -41,8 +49,7 @@ namespace TodoListApp
                 return new AddCommand
                 {
                     IsMultiline = multiline,
-                    TaskText = ExtractQuotedText(trimmed),
-                    TodoList = todoList
+                    TaskText = ExtractQuotedText(trimmed)
                 };
             }
             else if (cmd == "view")
@@ -82,8 +89,7 @@ namespace TodoListApp
                 {
                     ShowIndex = showIndex,
                     ShowStatus = showStatus,
-                    ShowDate = showDate,
-                    TodoList = todoList
+                    ShowDate = showDate
                 };
             }
             else if (cmd == "status")
@@ -96,15 +102,14 @@ namespace TodoListApp
                 {
                     Index = idx,
                     NewStatus = status,
-                    IsValid = valid,
-                    TodoList = todoList
+                    IsValid = valid
                 };
             }
             else if (cmd == "delete")
             {
                 int idx = -1;
                 if (tokens.Length >= 2) int.TryParse(tokens[1], out idx);
-                return new DeleteCommand { Index = idx, TodoList = todoList };
+                return new DeleteCommand { Index = idx };
             }
             else if (cmd == "update")
             {
@@ -113,15 +118,14 @@ namespace TodoListApp
                 return new UpdateCommand
                 {
                     Index = idx,
-                    NewText = ExtractQuotedText(trimmed),
-                    TodoList = todoList
+                    NewText = ExtractQuotedText(trimmed)
                 };
             }
             else if (cmd == "read")
             {
                 int idx = -1;
                 if (tokens.Length >= 2) int.TryParse(tokens[1], out idx);
-                return new ReadCommand { Index = idx, TodoList = todoList };
+                return new ReadCommand { Index = idx };
             }
 
             Console.WriteLine("Неизвестная команда");
