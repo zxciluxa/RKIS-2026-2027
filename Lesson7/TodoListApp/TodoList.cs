@@ -61,6 +61,17 @@ namespace TodoListApp
             return _items[index];
         }
 
+        public void Done(int index)
+        {
+            TodoItem item = GetItem(index);
+            if (item == null)
+            {
+                Console.WriteLine("Неверный индекс");
+                return;
+            }
+            item.MarkDone();
+        }
+
         public void View(bool showIndex, bool showDone, bool showDate)
         {
             StringBuilder header = new StringBuilder("|");
