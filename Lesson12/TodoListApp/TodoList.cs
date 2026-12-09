@@ -9,7 +9,11 @@ namespace TodoListApp
     {
         private const int MaxPreviewLength = 30;
         private List<TodoItem> _items;
-        public string FilePath { get; set; }
+
+        public event Action<TodoItem>? OnTodoAdded;
+        public event Action<TodoItem>? OnTodoDeleted;
+        public event Action<TodoItem>? OnTodoUpdated;
+        public event Action<TodoItem>? OnStatusChanged;
 
         public int Count
         {
@@ -46,10 +50,7 @@ namespace TodoListApp
         public void Add(TodoItem item)
         {
             _items.Add(item);
-            if (!string.IsNullOrEmpty(FilePath))
-            {
-                FileManager.SaveTodos(this, FilePath);
-            }
+            OnTodoAdded?.Invoke(item);
         }
 
         public void Insert(int index, TodoItem item)
@@ -57,10 +58,7 @@ namespace TodoListApp
             if (index < 0) index = 0;
             if (index > _items.Count) index = _items.Count;
             _items.Insert(index, item);
-            if (!string.IsNullOrEmpty(FilePath))
-            {
-                FileManager.SaveTodos(this, FilePath);
-            }
+            OnTodoAdded?.Invoke(item);
         }
 
         public void Delete(int index)
@@ -70,11 +68,9 @@ namespace TodoListApp
                 Console.WriteLine("Неверный индекс");
                 return;
             }
+            TodoItem removed = _items[index];
             _items.RemoveAt(index);
-            if (!string.IsNullOrEmpty(FilePath))
-            {
-                FileManager.SaveTodos(this, FilePath);
-            }
+            OnTodoDeleted?.Invoke(removed);
         }
 
         public TodoItem GetItem(int index)
@@ -91,10 +87,7 @@ namespace TodoListApp
                 return;
             }
             item.SetStatus(status);
-            if (!string.IsNullOrEmpty(FilePath))
-            {
-                FileManager.SaveTodos(this, FilePath);
-            }
+            OnStatusChanged?.Invoke(item);
         }
 
         public void Update(int index, string newText)
@@ -106,10 +99,7 @@ namespace TodoListApp
                 return;
             }
             item.UpdateText(newText);
-            if (!string.IsNullOrEmpty(FilePath))
-            {
-                FileManager.SaveTodos(this, FilePath);
-            }
+            OnTodoUpdated?.Invoke(item);
         }
 
         public void View(bool showIndex, bool showStatus, bool showDate)
