@@ -4,9 +4,30 @@ namespace TodoListApp
 {
     public class Profile
     {
+        private Guid _id;
+        private string _login;
+        private string _password;
         private string _firstName;
         private string _lastName;
         private int _birthYear;
+
+        public Guid Id
+        {
+            get { return _id; }
+            set { _id = value; }
+        }
+
+        public string Login
+        {
+            get { return _login; }
+            set { _login = value; }
+        }
+
+        public string Password
+        {
+            get { return _password; }
+            set { _password = value; }
+        }
 
         public string FirstName
         {
@@ -26,11 +47,19 @@ namespace TodoListApp
             set { _birthYear = value; }
         }
 
-        public Profile(string firstName, string lastName, int birthYear)
+        public Profile(Guid id, string login, string password, string firstName, string lastName, int birthYear)
         {
+            _id = id;
+            _login = login;
+            _password = password;
             _firstName = firstName;
             _lastName = lastName;
             _birthYear = birthYear;
+        }
+
+        public Profile(string login, string password, string firstName, string lastName, int birthYear)
+            : this(Guid.NewGuid(), login, password, firstName, lastName, birthYear)
+        {
         }
 
         public string GetInfo()
