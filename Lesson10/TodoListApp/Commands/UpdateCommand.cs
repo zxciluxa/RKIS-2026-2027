@@ -6,17 +6,34 @@ namespace TodoListApp.Commands
     {
         public int Index { get; set; }
         public string NewText { get; set; }
-        public TodoList TodoList { get; set; }
+        public bool WasExecuted { get; private set; }
+
+        private string _oldText;
 
         public void Execute()
         {
-            if (TodoList.GetItem(Index) == null)
+            TodoItem item = AppInfo.Todos[Index];
+            if (item == null)
             {
                 Console.WriteLine("Неверный индекс");
                 return;
             }
-            TodoList.Update(Index, NewText);
+            if (_oldText == null)
+            {
+                _oldText = item.Text;
+            }
+            AppInfo.Todos.Update(Index, NewText);
+            WasExecuted = true;
             Console.WriteLine("Задача обновлена");
+        }
+
+        public void Unexecute()
+        {
+            if (_oldText != null && AppInfo.Todos[Index] != null)
+            {
+                AppInfo.Todos.Update(Index, _oldText);
+                Console.WriteLine("Обновление задачи отменено");
+            }
         }
     }
 }

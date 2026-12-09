@@ -7,7 +7,10 @@ namespace TodoListApp.Commands
         public int Index { get; set; }
         public TodoStatus NewStatus { get; set; }
         public bool IsValid { get; set; } = true;
-        public TodoList TodoList { get; set; }
+        public bool WasExecuted { get; private set; }
+
+        private TodoStatus _oldStatus;
+        private bool _savedOld;
 
         public void Execute()
         {
@@ -16,13 +19,29 @@ namespace TodoListApp.Commands
                 Console.WriteLine("Неверный статус");
                 return;
             }
-            if (TodoList[Index] == null)
+            TodoItem item = AppInfo.Todos[Index];
+            if (item == null)
             {
                 Console.WriteLine("Неверный индекс");
                 return;
             }
-            TodoList.SetStatus(Index, NewStatus);
+            if (!_savedOld)
+            {
+                _oldStatus = item.Status;
+                _savedOld = true;
+            }
+            AppInfo.Todos.SetStatus(Index, NewStatus);
+            WasExecuted = true;
             Console.WriteLine($"Статус изменен на {NewStatus}");
+        }
+
+        public void Unexecute()
+        {
+            if (_savedOld && AppInfo.Todos[Index] != null)
+            {
+                AppInfo.Todos.SetStatus(Index, _oldStatus);
+                Console.WriteLine($"Статус возвращен на {_oldStatus}");
+            }
         }
     }
 }

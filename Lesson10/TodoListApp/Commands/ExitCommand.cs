@@ -8,5 +8,9 @@ namespace TodoListApp.Commands
         {
             Environment.Exit(0);
         }
+
+        public void Unexecute()
+        {
+        }
     }
 }

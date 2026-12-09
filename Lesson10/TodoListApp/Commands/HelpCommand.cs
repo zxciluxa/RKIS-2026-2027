@@ -14,7 +14,13 @@ namespace TodoListApp.Commands
             Console.WriteLine("status <idx> <NotStarted|InProgress|Completed|Postponed|Failed> - изменить статус");
             Console.WriteLine("delete <idx> - удалить задачу");
             Console.WriteLine("update <idx> \"новый текст\" - обновить задачу");
+            Console.WriteLine("undo - отменить последнюю команду");
+            Console.WriteLine("redo - повторить отмененную команду");
             Console.WriteLine("exit - выход");
+        }
+
+        public void Unexecute()
+        {
         }
     }
 }
