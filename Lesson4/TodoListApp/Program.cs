@@ -4,25 +4,20 @@ namespace TodoListApp
 {
     class Program
     {
+        const int InitialCapacity = 2;
+        const int ResizeMultiplier = 2;
+
+        static string firstName;
+        static string lastName;
+        static int birthYear;
+
+        static string[] todos = new string[InitialCapacity];
+        static int taskCount = 0;
+
         static void Main(string[] args)
         {
             Console.WriteLine("Работу выполнил Матущенко Илья Станиславович, группа 3831.9");
-
-            Console.Write("Введите имя: ");
-            string name = Console.ReadLine();
-
-            Console.Write("Введите фамилию: ");
-            string surname = Console.ReadLine();
-
-            Console.Write("Введите год рождения: ");
-            int birthYear = int.Parse(Console.ReadLine());
-
-            int age = DateTime.Now.Year - birthYear;
-
-            Console.WriteLine($"Добавлен пользователь {name} {surname}, возраст - {age}");
-
-            string[] todos = new string[2];
-            int count = 0;
+            ReadUserProfile();
 
             while (true)
             {
@@ -32,53 +27,19 @@ namespace TodoListApp
 
                 if (input == "help")
                 {
-                    Console.WriteLine("help - список команд");
-                    Console.WriteLine("profile - данные пользователя");
-                    Console.WriteLine("add \"текст задачи\" - добавить задачу");
-                    Console.WriteLine("view - показать все задачи");
-                    Console.WriteLine("exit - выход");
+                    ShowHelp();
                 }
                 else if (input == "profile")
                 {
-                    Console.WriteLine($"{name} {surname}, {birthYear}");
+                    ShowProfile();
                 }
                 else if (input.StartsWith("add "))
                 {
-                    string[] parts = input.Split('"');
-                    string task = "";
-                    if (parts.Length >= 2)
-                    {
-                        task = parts[1];
-                    }
-                    else
-                    {
-                        string[] sp = input.Split(' ', 2);
-                        if (sp.Length > 1) task = sp[1];
-                    }
-
-                    if (count >= todos.Length)
-                    {
-                        string[] newTodos = new string[todos.Length * 2];
-                        for (int i = 0; i < todos.Length; i++)
-                        {
-                            newTodos[i] = todos[i];
-                        }
-                        todos = newTodos;
-                    }
-
-                    todos[count] = task;
-                    count++;
-                    Console.WriteLine("Задача добавлена");
+                    AddTask(input);
                 }
                 else if (input == "view")
                 {
-                    for (int i = 0; i < todos.Length; i++)
-                    {
-                        if (!string.IsNullOrEmpty(todos[i]))
-                        {
-                            Console.WriteLine(todos[i]);
-                        }
-                    }
+                    ViewTasks();
                 }
                 else if (input == "exit")
                 {
@@ -87,6 +48,80 @@ namespace TodoListApp
                 else
                 {
                     Console.WriteLine("Неизвестная команда");
+                }
+            }
+        }
+
+        static void ReadUserProfile()
+        {
+            Console.Write("Введите имя: ");
+            firstName = Console.ReadLine();
+
+            Console.Write("Введите фамилию: ");
+            lastName = Console.ReadLine();
+
+            Console.Write("Введите год рождения: ");
+            birthYear = int.Parse(Console.ReadLine());
+
+            int age = DateTime.Now.Year - birthYear;
+            Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+        }
+
+        static void ShowHelp()
+        {
+            Console.WriteLine("help - список команд");
+            Console.WriteLine("profile - данные пользователя");
+            Console.WriteLine("add \"текст задачи\" - добавить задачу");
+            Console.WriteLine("view - показать все задачи");
+            Console.WriteLine("exit - выход");
+        }
+
+        static void ShowProfile()
+        {
+            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+        }
+
+        static string ExtractQuotedText(string input)
+        {
+            string[] parts = input.Split('"');
+            if (parts.Length >= 2)
+            {
+                return parts[1];
+            }
+            string[] sp = input.Split(' ', 2);
+            return sp.Length > 1 ? sp[1] : "";
+        }
+
+        static void ExpandArrays()
+        {
+            int newSize = todos.Length * ResizeMultiplier;
+            string[] newTodos = new string[newSize];
+            for (int i = 0; i < todos.Length; i++)
+            {
+                newTodos[i] = todos[i];
+            }
+            todos = newTodos;
+        }
+
+        static void AddTask(string input)
+        {
+            string text = ExtractQuotedText(input);
+            if (taskCount >= todos.Length)
+            {
+                ExpandArrays();
+            }
+            todos[taskCount] = text;
+            taskCount++;
+            Console.WriteLine("Задача добавлена");
+        }
+
+        static void ViewTasks()
+        {
+            for (int i = 0; i < taskCount; i++)
+            {
+                if (!string.IsNullOrEmpty(todos[i]))
+                {
+                    Console.WriteLine(todos[i]);
                 }
             }
         }
