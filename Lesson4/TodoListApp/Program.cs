@@ -43,6 +43,18 @@ namespace TodoListApp
                 {
                     ViewTasks();
                 }
+                else if (input.StartsWith("done "))
+                {
+                    MarkDone(input);
+                }
+                else if (input.StartsWith("delete "))
+                {
+                    DeleteTask(input);
+                }
+                else if (input.StartsWith("update "))
+                {
+                    UpdateTask(input);
+                }
                 else if (input == "exit")
                 {
                     break;
@@ -75,6 +87,9 @@ namespace TodoListApp
             Console.WriteLine("profile - данные пользователя");
             Console.WriteLine("add \"текст задачи\" - добавить задачу");
             Console.WriteLine("view - показать все задачи");
+            Console.WriteLine("done <idx> - отметить задачу выполненной");
+            Console.WriteLine("delete <idx> - удалить задачу");
+            Console.WriteLine("update <idx> \"новый текст\" - обновить задачу");
             Console.WriteLine("exit - выход");
         }
 
@@ -134,6 +149,57 @@ namespace TodoListApp
                 string st = statuses[i] ? "сделано" : "не сделано";
                 Console.WriteLine($"{i} {todos[i]} {st} {dates[i]}");
             }
+        }
+
+        static void MarkDone(string input)
+        {
+            string[] parts = input.Split(' ');
+            int idx = int.Parse(parts[1]);
+            if (idx < 0 || idx >= taskCount)
+            {
+                Console.WriteLine("Неверный индекс");
+                return;
+            }
+            statuses[idx] = true;
+            dates[idx] = DateTime.Now;
+            Console.WriteLine("Задача отмечена выполненной");
+        }
+
+        static void DeleteTask(string input)
+        {
+            string[] parts = input.Split(' ');
+            int idx = int.Parse(parts[1]);
+            if (idx < 0 || idx >= taskCount)
+            {
+                Console.WriteLine("Неверный индекс");
+                return;
+            }
+            for (int i = idx; i < taskCount - 1; i++)
+            {
+                todos[i] = todos[i + 1];
+                statuses[i] = statuses[i + 1];
+                dates[i] = dates[i + 1];
+            }
+            taskCount--;
+            todos[taskCount] = null;
+            statuses[taskCount] = false;
+            dates[taskCount] = default;
+            Console.WriteLine("Задача удалена");
+        }
+
+        static void UpdateTask(string input)
+        {
+            string[] parts = input.Split(' ');
+            int idx = int.Parse(parts[1]);
+            if (idx < 0 || idx >= taskCount)
+            {
+                Console.WriteLine("Неверный индекс");
+                return;
+            }
+            string newText = ExtractQuotedText(input);
+            todos[idx] = newText;
+            dates[idx] = DateTime.Now;
+            Console.WriteLine("Задача обновлена");
         }
     }
 }
