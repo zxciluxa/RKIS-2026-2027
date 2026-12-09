@@ -11,6 +11,7 @@ namespace TodoListApp
 
         private TodoItem[] _items;
         private int _count;
+        public string FilePath { get; set; }
 
         public int Count
         {
@@ -34,6 +35,10 @@ namespace TodoListApp
                 _items[_count] = item;
             }
             _count++;
+            if (!string.IsNullOrEmpty(FilePath))
+            {
+                FileManager.SaveTodos(this, FilePath);
+            }
         }
 
         public void Delete(int index)
@@ -50,6 +55,10 @@ namespace TodoListApp
             }
             _count--;
             _items[_count] = null;
+            if (!string.IsNullOrEmpty(FilePath))
+            {
+                FileManager.SaveTodos(this, FilePath);
+            }
         }
 
         public TodoItem GetItem(int index)
@@ -70,6 +79,25 @@ namespace TodoListApp
                 return;
             }
             item.MarkDone();
+            if (!string.IsNullOrEmpty(FilePath))
+            {
+                FileManager.SaveTodos(this, FilePath);
+            }
+        }
+
+        public void Update(int index, string newText)
+        {
+            TodoItem item = GetItem(index);
+            if (item == null)
+            {
+                Console.WriteLine("Неверный индекс");
+                return;
+            }
+            item.UpdateText(newText);
+            if (!string.IsNullOrEmpty(FilePath))
+            {
+                FileManager.SaveTodos(this, FilePath);
+            }
         }
 
         public void View(bool showIndex, bool showDone, bool showDate)

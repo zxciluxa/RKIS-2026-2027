@@ -10,13 +10,12 @@ namespace TodoListApp.Commands
 
         public void Execute()
         {
-            TodoItem item = TodoList.GetItem(Index);
-            if (item == null)
+            if (TodoList.GetItem(Index) == null)
             {
                 Console.WriteLine("Неверный индекс");
                 return;
             }
-            item.UpdateText(NewText);
+            TodoList.Update(Index, NewText);
             Console.WriteLine("Задача обновлена");
         }
     }

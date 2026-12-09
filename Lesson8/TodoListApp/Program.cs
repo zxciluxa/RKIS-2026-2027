@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using TodoListApp.Commands;
 
 namespace TodoListApp
@@ -8,8 +9,40 @@ namespace TodoListApp
         static void Main(string[] args)
         {
             Console.WriteLine("Работу выполнил Матущенко Илья Станиславович, группа 3831.9");
-            Profile profile = ReadUserProfile();
-            TodoList todoList = new TodoList();
+
+            string dataDir = Path.Combine(AppContext.BaseDirectory, "data");
+            string profilePath = Path.Combine(dataDir, "profile.txt");
+            string todoPath = Path.Combine(dataDir, "todo.csv");
+
+            FileManager.EnsureDataDirectory(dataDir);
+
+            Profile profile = null;
+            if (File.Exists(profilePath))
+            {
+                profile = FileManager.LoadProfile(profilePath);
+            }
+
+            if (profile == null)
+            {
+                profile = ReadUserProfile();
+                FileManager.SaveProfile(profile, profilePath);
+            }
+            else
+            {
+                Console.WriteLine($"Загружен пользователь {profile.GetInfo()}");
+            }
+
+            TodoList todoList;
+            if (File.Exists(todoPath))
+            {
+                todoList = FileManager.LoadTodos(todoPath);
+            }
+            else
+            {
+                todoList = new TodoList();
+                File.WriteAllText(todoPath, "");
+            }
+            todoList.FilePath = todoPath;
 
             while (true)
             {
