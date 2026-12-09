@@ -12,6 +12,8 @@ namespace TodoListApp
         static int birthYear;
 
         static string[] todos = new string[InitialCapacity];
+        static bool[] statuses = new bool[InitialCapacity];
+        static DateTime[] dates = new DateTime[InitialCapacity];
         static int taskCount = 0;
 
         static void Main(string[] args)
@@ -96,11 +98,19 @@ namespace TodoListApp
         {
             int newSize = todos.Length * ResizeMultiplier;
             string[] newTodos = new string[newSize];
+            bool[] newStatuses = new bool[newSize];
+            DateTime[] newDates = new DateTime[newSize];
+
             for (int i = 0; i < todos.Length; i++)
             {
                 newTodos[i] = todos[i];
+                newStatuses[i] = statuses[i];
+                newDates[i] = dates[i];
             }
+
             todos = newTodos;
+            statuses = newStatuses;
+            dates = newDates;
         }
 
         static void AddTask(string input)
@@ -111,6 +121,8 @@ namespace TodoListApp
                 ExpandArrays();
             }
             todos[taskCount] = text;
+            statuses[taskCount] = false;
+            dates[taskCount] = DateTime.Now;
             taskCount++;
             Console.WriteLine("Задача добавлена");
         }
@@ -119,10 +131,8 @@ namespace TodoListApp
         {
             for (int i = 0; i < taskCount; i++)
             {
-                if (!string.IsNullOrEmpty(todos[i]))
-                {
-                    Console.WriteLine(todos[i]);
-                }
+                string st = statuses[i] ? "сделано" : "не сделано";
+                Console.WriteLine($"{i} {todos[i]} {st} {dates[i]}");
             }
         }
     }
