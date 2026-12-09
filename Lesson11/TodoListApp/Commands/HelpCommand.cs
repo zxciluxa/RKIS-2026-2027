@@ -7,7 +7,7 @@ namespace TodoListApp.Commands
         public void Execute()
         {
             Console.WriteLine("help - список команд");
-            Console.WriteLine("profile - данные пользователя");
+            Console.WriteLine("profile [-o|--out] - данные пользователя или выход из профиля");
             Console.WriteLine("add \"текст\" / add -m (--multiline) - добавить задачу");
             Console.WriteLine("view [-i|--index] [-s|--status] [-d|--update-date] [-a|--all] - показать задачи");
             Console.WriteLine("read <idx> - полный текст задачи");

@@ -26,7 +26,15 @@ namespace TodoListApp
             }
             else if (cmd == "profile")
             {
-                return new ProfileCommand();
+                bool logout = false;
+                for (int i = 1; i < tokens.Length; i++)
+                {
+                    if (tokens[i] == "--out" || tokens[i] == "-o")
+                    {
+                        logout = true;
+                    }
+                }
+                return new ProfileCommand { IsLogout = logout };
             }
             else if (cmd == "undo")
             {
