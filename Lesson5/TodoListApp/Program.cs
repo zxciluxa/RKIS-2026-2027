@@ -186,13 +186,98 @@ namespace TodoListApp
             Console.WriteLine("Задача добавлена");
         }
 
+        static string FormatShortText(string text)
+        {
+            if (text == null) return "";
+            string clean = text.Replace("\r", "").Replace("\n", " ");
+            if (clean.Length > MaxPreviewLength)
+            {
+                return clean.Substring(0, MaxPreviewLength) + "...";
+            }
+            return clean;
+        }
+
         static void ViewTasks(string input)
         {
+            bool showIndex = false;
+            bool showStatus = false;
+            bool showDate = false;
+
+            string[] tokens = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 1; i < tokens.Length; i++)
+            {
+                string t = tokens[i];
+                if (t == "--index") showIndex = true;
+                else if (t == "--status") showStatus = true;
+                else if (t == "--update-date") showDate = true;
+                else if (t == "--all")
+                {
+                    showIndex = true;
+                    showStatus = true;
+                    showDate = true;
+                }
+                else if (t.StartsWith("-") && !t.StartsWith("--"))
+                {
+                    for (int j = 1; j < t.Length; j++)
+                    {
+                        if (t[j] == 'i') showIndex = true;
+                        else if (t[j] == 's') showStatus = true;
+                        else if (t[j] == 'd') showDate = true;
+                        else if (t[j] == 'a')
+                        {
+                            showIndex = true;
+                            showStatus = true;
+                            showDate = true;
+                        }
+                    }
+                }
+            }
+
+            StringBuilder header = new StringBuilder("|");
+            StringBuilder line = new StringBuilder("+");
+            if (showIndex)
+            {
+                header.Append($" {"Индекс",-6} |");
+                line.Append("--------+");
+            }
+            header.Append($" {"Задача",-33} |");
+            line.Append("-----------------------------------+");
+            if (showStatus)
+            {
+                header.Append($" {"Статус",-13} |");
+                line.Append("---------------+");
+            }
+            if (showDate)
+            {
+                header.Append($" {"Дата изменения",-19} |");
+                line.Append("---------------------+");
+            }
+
+            Console.WriteLine(line.ToString());
+            Console.WriteLine(header.ToString());
+            Console.WriteLine(line.ToString());
+
             for (int i = 0; i < taskCount; i++)
             {
-                string st = statuses[i] ? "выполнена" : "не выполнена";
-                Console.WriteLine($"{i} {todos[i]} {st} {dates[i]}");
+                StringBuilder row = new StringBuilder("|");
+                if (showIndex)
+                {
+                    row.Append($" {i,-6} |");
+                }
+                row.Append($" {FormatShortText(todos[i]),-33} |");
+                if (showStatus)
+                {
+                    string st = statuses[i] ? "выполнена" : "не выполнена";
+                    row.Append($" {st,-13} |");
+                }
+                if (showDate)
+                {
+                    row.Append($" {dates[i].ToString("yyyy-MM-dd HH:mm:ss"),-19} |");
+                }
+                Console.WriteLine(row.ToString());
             }
+
+            Console.WriteLine(line.ToString());
         }
 
         static void MarkDone(string input)
