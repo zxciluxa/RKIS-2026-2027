@@ -86,11 +86,19 @@ namespace TodoListApp
                     TodoList = todoList
                 };
             }
-            else if (cmd == "done")
+            else if (cmd == "status")
             {
                 int idx = -1;
                 if (tokens.Length >= 2) int.TryParse(tokens[1], out idx);
-                return new DoneCommand { Index = idx, TodoList = todoList };
+                TodoStatus status = TodoStatus.NotStarted;
+                bool valid = tokens.Length >= 3 && Enum.TryParse<TodoStatus>(tokens[2], true, out status);
+                return new StatusCommand
+                {
+                    Index = idx,
+                    NewStatus = status,
+                    IsValid = valid,
+                    TodoList = todoList
+                };
             }
             else if (cmd == "delete")
             {

@@ -58,13 +58,14 @@ namespace TodoListApp
             }
 
             List<string> lines = new List<string>();
-            for (int i = 0; i < todos.Count; i++)
+            int i = 0;
+            foreach (TodoItem item in todos)
             {
-                TodoItem item = todos.GetItem(i);
                 string escapedText = EscapeCsv(item.Text ?? "");
-                string isDoneStr = item.IsDone ? "true" : "false";
+                string statusStr = item.Status.ToString();
                 string dateStr = item.LastUpdate.ToString("yyyy-MM-ddTHH:mm:ss");
-                lines.Add($"{i};{escapedText};{isDoneStr};{dateStr}");
+                lines.Add($"{i};{escapedText};{statusStr};{dateStr}");
+                i++;
             }
 
             File.WriteAllLines(filePath, lines, Encoding.UTF8);
@@ -86,12 +87,12 @@ namespace TodoListApp
                 if (cols.Length < 4) continue;
 
                 string text = UnescapeCsv(cols[1]);
-                bool.TryParse(cols[2], out bool isDone);
+                TodoStatus status = Enum.Parse<TodoStatus>(cols[2], true);
                 if (!DateTime.TryParse(cols[3], out DateTime date))
                 {
                     date = DateTime.Now;
                 }
-                list.Add(new TodoItem(text, isDone, date));
+                list.Add(new TodoItem(text, status, date));
             }
             return list;
         }

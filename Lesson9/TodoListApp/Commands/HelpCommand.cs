@@ -11,7 +11,7 @@ namespace TodoListApp.Commands
             Console.WriteLine("add \"текст\" / add -m (--multiline) - добавить задачу");
             Console.WriteLine("view [-i|--index] [-s|--status] [-d|--update-date] [-a|--all] - показать задачи");
             Console.WriteLine("read <idx> - полный текст задачи");
-            Console.WriteLine("done <idx> - отметить задачу выполненной");
+            Console.WriteLine("status <idx> <NotStarted|InProgress|Completed|Postponed|Failed> - изменить статус");
             Console.WriteLine("delete <idx> - удалить задачу");
             Console.WriteLine("update <idx> \"новый текст\" - обновить задачу");
             Console.WriteLine("exit - выход");
